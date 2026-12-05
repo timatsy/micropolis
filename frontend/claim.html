@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страховое событие · Кампус Маркет</title><link href="/ui/css/style.css" rel="stylesheet"></head>
+<body data-page="claim"><header><div><div class="brand">Кампус Маркет · учебное демо</div><nav aria-label="Разделы"><a href="/">Каталог</a><a href="/ui/cart.html">Корзина</a><a href="/ui/checkout.html">Полисы</a><a href="/ui/claim.html">Событие</a><a href="/ui/metrics.html">Метрики</a></nav>
+<h1>Страховое событие</h1><p>Решение по условиям полиса и расчёт выплаты.</p></div></header>
+<main><p id="status" role="status" class="error"></p><article class="form-panel"><form id="claim"><label for="policy">Номер полиса</label><input id="policy" name="policy_id" maxlength="36" required autocomplete="off"><label for="event">Вид события</label><select id="event" name="event" required></select><label for="day">Дата события</label><input id="day" name="date" type="date" required><label for="damage">Подтверждённый ущерб, ₽</label><input id="damage" name="damage" type="number" min="0" max="1000000000" step="1" required><label for="description">Описание</label><textarea id="description" name="description" maxlength="1000" rows="3"></textarea>
+<label for="photo">Фото события</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<p class="subtle">JPEG, PNG или WebP до 5 МБ.</p>
+<img id="photoPreview" class="photo-preview" alt="Предпросмотр фото" hidden>
+<label id="visionOptions" class="consent" hidden><input id="visionConsent" type="checkbox" name="vision_consent" value="true"> Отправить снимок в GigaChat для описания</label><div class="actions"><button>Проверить событие</button></div></form><div id="verdict" class="result wrap" role="status" hidden></div></article></main>
+<script type="module" src="/ui/js/claim.js"></script></body></html>

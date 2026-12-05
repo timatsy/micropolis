@@ -1,6 +1,11 @@
 __pycache__/
 .venv/
 *.sqlite3*
+*.db
+*.db-*
 .env
 *.pem
-
+/uploads/*
+!/uploads/.gitkeep
+/policies/*
+!/policies/.gitkeep
