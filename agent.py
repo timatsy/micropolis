@@ -15,7 +15,7 @@ def reply(state):
     result = state["result"]
     question = state.get("question", "").strip()
     if not question:
-        return {"result": result}
+        return {"result": result} 
     answers = result["explanation"]
     fallback = " ".join(answers)
     result = {**result, "answer": fallback, "source": "Условия полиса"}
