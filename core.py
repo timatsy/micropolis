@@ -43,7 +43,7 @@ def decide(policy, event, happened, damage):
     amount = 0
     if not date.fromisoformat(policy["start"]) <= day <= date.fromisoformat(policy["end"]):
         clause = "1"
-    elif policy["paid"]:
+    elif policy["paid"]: 
         clause = "5"
     elif event not in ("drop", "liquid"):
         clause = "3"
