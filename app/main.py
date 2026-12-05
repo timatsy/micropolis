@@ -4,6 +4,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+
+
+
 from app.config.settings import HOST, PORT, ROOT, STORAGE
 from app.models.database import initialize, make_engine
 from app.routers import cart, checkout, events, metrics, policy, products
