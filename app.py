@@ -12,7 +12,7 @@ from agent import explain, evaluate
 from core import CATALOG, EVENTS, TERMS, money, offer
 
 ROOT = Path(__file__).resolve().parent
-DATABASE = os.getenv("DEMO_DATABASE") or ROOT / "registry.sqlite3"
+DATABASE = os.getenv("DEMO_DATABASE") or ROOT / "registry.sqlite3" 
 
 def today():
     return datetime.now(timezone(timedelta(hours=5))).date()
