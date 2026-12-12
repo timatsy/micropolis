@@ -1,5 +1,5 @@
 from os import getenv
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from app.agent.graph import offer_graph
 from app.config.products import EVENTS
 from app.routers.dependencies import Db
@@ -23,7 +23,13 @@ def explain(product_id: str, data: QuestionRequest, db: Db):
     return dict(answer=result["answer"], source=result["source"])
 
 @router.get("/options")
-def options():
-    return dict(events=EVENTS, today=today().isoformat(), vision_enabled=bool(
+def options(db: Db, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    products = [
+        {"id": item["id"], "name": item["name"],
+         "events": {code: EVENTS[code] for code in item["event_types"]}}
+        for item in catalog(db)
+    ]
+    return dict(events=EVENTS, products=products, today=today().isoformat(), vision_enabled=bool(
         getenv("GIGACHAT_VISION_MODEL") and (getenv("GIGACHAT_CREDENTIALS") or getenv("GIGACHAT_API_KEY"))
     ))

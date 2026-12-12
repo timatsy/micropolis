@@ -9,12 +9,12 @@ export function append(parent, tag, content, className) {
   return node;
 }
 
-export async function api(url, method = 'GET', body) {
-  const options = {method};
+export async function api(url, method = 'GET', body, headers = {}) {
+  const options = {method, headers};
   if (body instanceof FormData) {
     options.body = body;
   } else if (body !== undefined) {
-    options.headers = {'Content-Type': 'application/json'};
+    options.headers = {...headers, 'Content-Type': 'application/json'};
     options.body = JSON.stringify(body);
   }
   const response = await fetch(url, options);

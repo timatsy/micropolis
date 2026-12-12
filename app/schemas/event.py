@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 class ClaimRequest(BaseModel):
     policy_id: UUID
-    event: Literal["drop", "liquid", "theft", "loss", "wear", "defect", "other", "breakdown", "cancellation"]
+    event: Literal["drop", "liquid", "theft", "loss", "wear", "defect", "other", "breakdown", "cancellation", "missed", "refund", "puncture", "delivery_damage"]
     date: date
     damage: int = Field(strict=True, ge=0, le=1_000_000_000)
     description: str = Field(default="", max_length=1000)

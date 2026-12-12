@@ -19,7 +19,7 @@ def make_engine(path=DATABASE):
 
 def initialize(engine):
     from app.config.products import CATALOG, PLANS, PREMIUM, plan_terms
-    from app.models import event, metric, policy, product, user
+    from app.models import account, event, metric, policy, product, user
     Base.metadata.create_all(engine)
     migrations = {
         "policies": {"user_id": "TEXT REFERENCES users(id)"},
@@ -38,9 +38,9 @@ def initialize(engine):
             conn.exec_driver_sql("""INSERT OR IGNORE INTO events (id, policy_id, event, happened, damage, result)
                                     SELECT id, policy_id, event, happened, damage, result FROM claims""")
         with Session(bind=conn) as session:
-            for plan_id, (name, codes) in PLANS.items():
+            for plan_id, (name, _) in PLANS.items():
                 session.merge(product.InsuranceProduct(id=plan_id, name=name,
-                                                       terms=plan_terms(codes), premium=PREMIUM, limit=0))
+                                                       terms=plan_terms(plan_id), premium=PREMIUM, limit=0))
             session.flush()
             for sku, (name, price, plan_id) in CATALOG.items():
                 session.merge(product.Product(id=sku, name=name, price=price,

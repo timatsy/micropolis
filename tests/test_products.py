@@ -22,8 +22,8 @@ class ProductsTest(ApiTestCase):
         products = self.client.get("/products").json()
         self.assertEqual(len(products), 10)
         self.assertEqual({row["category"] for row in products}, {"Гаджеты", "Билеты", "Бытовая техника", "Спорт"})
-        self.assertEqual(self.client.get("/products/headphones").json()["price"], 3500)
-        for route in ("/", "/ui/cart.html", "/ui/checkout.html", "/ui/claim.html", "/ui/metrics.html"):
+        self.assertEqual(self.client.get("/products/headphones").json()["price"], 3499)
+        for route in ("/", "/ui/cart.html", "/ui/checkout.html", "/ui/claim.html", "/ui/profile.html"):
             self.assertEqual(self.client.get(route).status_code, 200)
         for _ in range(2):
             rows = self.client.post("/cart", json={"product_id": "headphones"}).json()
