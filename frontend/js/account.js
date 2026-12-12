@@ -111,6 +111,7 @@ function setupAccount(nav) {
       if (isRegistration) {
         render();
         status.textContent = 'Регистрация завершена.';
+        document.dispatchEvent(new CustomEvent('micropolis:account-changed', {detail: account}));
       } else {
         location.reload();
       }

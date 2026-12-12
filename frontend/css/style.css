@@ -30,3 +30,10 @@ textarea{font:inherit;width:100%;padding:10px;border:1px solid #81958b;border-ra
 .account-profile{overflow-wrap:anywhere}
 .account-status:empty{display:none}
 @media(max-width:480px){.account-trigger{margin-left:0}.account-dialog{padding:18px}}
+
+.profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 0}
+.profile-stat{padding:14px;border:1px solid #d6e4da;border-radius:12px;background:#f0f7ef}
+.profile-stat dt{font-weight:650;color:#436259}
+.profile-stat dd{margin:4px 0 0;font-size:1.55rem;font-weight:800;overflow-wrap:anywhere}
+.profile-feedback{margin-top:20px}
+nav a[aria-current="page"]{text-decoration-thickness:2px;text-underline-offset:4px}

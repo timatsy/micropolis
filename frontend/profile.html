@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Профиль · Кампус Маркет</title>
+  <link href="/ui/css/style.css" rel="stylesheet">
+</head>
+<body data-page="profile">
+<header><div>
+  <div class="brand">Кампус Маркет · учебное демо</div>
+  <nav aria-label="Разделы"><a href="/">Каталог</a><a href="/ui/cart.html">Корзина</a><a href="/ui/checkout.html">Полисы</a><a href="/ui/claim.html">Событие</a><a href="/ui/profile.html" aria-current="page">Профиль</a></nav>
+  <h1>Профиль</h1>
+</div></header>
+<main>
+  <p id="status" role="status" class="error"></p>
+  <article class="profile-summary" aria-labelledby="profile-identity">
+    <h2 id="profile-identity">Ваш профиль</h2>
+    <p id="profile-email" class="subtle"></p>
+    <dl id="profile-stats" class="profile-stats" aria-label="Статистика профиля" aria-live="polite"></dl>
+  </article>
+  <article id="profile-feedback" class="form-panel profile-feedback" hidden>
+    <form id="feedback">
+      <h2>Оценка объяснения</h2>
+      <label for="understood">Понятно, почему принято решение?</label>
+      <select id="understood"><option value="yes">Да</option><option value="no">Нет</option></select>
+      <label for="verdictCorrect">Вердикт соответствует условиям?</label>
+      <select id="verdictCorrect"><option value="">Не оценивал</option><option value="yes">Да</option><option value="no">Нет</option></select>
+      <label for="score">Оценка от 1 до 5</label>
+      <input id="score" type="number" min="1" max="5" step="1" required>
+      <label for="feedbackText">Комментарий</label>
+      <input id="feedbackText" maxlength="500">
+      <div class="actions"><button>Сохранить оценку</button></div>
+      <p id="saved" role="status"></p>
+    </form>
+  </article>
+</main>
+<script type="module" src="/ui/js/profile.js"></script>
+<script type="module" src="/ui/js/account.js"></script>
+</body>
+</html>

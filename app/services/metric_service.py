@@ -1,7 +1,8 @@
 import json
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from app.models.event import Event
 from app.models.metric import Metric
+from app.models.policy import Policy
 from app.services.claim_service import event_for_user
 from app.services.product_service import ensure_user
 
@@ -17,6 +18,19 @@ def summary(db):
                 average_score=round(sum(review.score for review in reviews) / len(reviews), 1) if reviews else None,
                 verdict_assessments=len(assessed),
                 verdict_accuracy=round(100 * sum(assessed) / len(assessed), 1) if assessed else None)
+
+def profile_summary(db, user_id):
+    policy_count = db.scalar(select(func.count()).select_from(Policy).where(Policy.user_id == user_id))
+    results = db.scalars(
+        select(Event.result).join(Policy, Policy.id == Event.policy_id)
+        .where(or_(Policy.user_id == user_id, Event.submitted_by == user_id))
+    )
+    decisions = [json.loads(result) for result in results]
+    payouts = [item["amount"] for item in decisions if item["approved"]]
+    feedback_count = db.scalar(select(func.count()).select_from(Metric).where(Metric.user_id == user_id))
+    return dict(policies=policy_count, events=len(decisions), payouts=len(payouts),
+                denials=len(decisions) - len(payouts), payout_total=sum(payouts), feedback_count=feedback_count)
+
 
 def record(db, user_id, data):
     db.connection().exec_driver_sql("BEGIN IMMEDIATE")

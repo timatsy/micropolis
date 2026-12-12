@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
@@ -47,6 +47,11 @@ def create_app(engine=None, storage=STORAGE):
     @app.get("/claim", include_in_schema=False)
     def claim_page():
         return FileResponse(ROOT / "frontend" / "claim.html")
+
+    @app.get("/ui/metrics.html", include_in_schema=False)
+    def old_metrics_page(request: Request):
+        query = request.url.query
+        return RedirectResponse("/ui/profile.html" + ("?" + query if query else ""))
 
     app.mount("/ui", StaticFiles(directory=ROOT / "frontend", html=True), name="ui")
     return app
