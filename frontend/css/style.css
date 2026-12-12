@@ -22,14 +22,17 @@ textarea{font:inherit;width:100%;padding:10px;border:1px solid #81958b;border-ra
   margin: 0;
 }
 
-.account-trigger{margin-left:auto;background:#a6e9a1;color:#102e2a;padding:7px 13px}
+.account-control{position:relative;margin-left:auto}
+.account-trigger{background:#a6e9a1;color:#102e2a;padding:7px 13px}
+.account-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:5;min-width:150px;padding:5px;border:1px solid #ccd8d0;border-radius:12px;background:white;box-shadow:0 10px 24px #102e2a38}
+.account-menu a,.account-menu button{display:block;width:100%;padding:8px 11px;background:transparent;color:#193331;border-radius:7px;text-align:left;text-decoration:none;font:inherit;font-weight:650}
+.account-menu a:hover,.account-menu button:hover,.account-menu a:focus-visible,.account-menu button:focus-visible{background:#edf3ee;outline-color:#46826b}
 .account-dialog{border:1px solid #ccd8d0;border-radius:20px;padding:24px;width:min(460px,calc(100% - 32px));color:#193331;background:white;max-height:calc(100% - 32px);overflow:auto;box-shadow:0 12px 45px #102e2a38}
 .account-dialog::backdrop{background:#102e2a99}
 .account-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .account-close{font-size:1.45rem;line-height:1;padding:6px 11px}
-.account-profile{overflow-wrap:anywhere}
 .account-status:empty{display:none}
-@media(max-width:480px){.account-trigger{margin-left:0}.account-dialog{padding:18px}}
+@media(max-width:480px){.account-dialog{padding:18px}}
 
 .profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 0}
 .profile-stat{padding:14px;border:1px solid #d6e4da;border-radius:12px;background:#f0f7ef}

@@ -9,7 +9,15 @@ function setupAccount(nav) {
   button.className = 'account-trigger';
   button.textContent = 'Регистрация';
   button.setAttribute('aria-haspopup', 'dialog');
-  nav.append(button);
+  const accountControl = document.createElement('div');
+  accountControl.className = 'account-control';
+  const menu = document.createElement('div');
+  menu.id = 'account-menu';
+  menu.className = 'account-menu';
+  menu.hidden = true;
+  menu.innerHTML = '<a href="/ui/profile.html">Профиль</a><button type="button" class="account-exit">Выйти</button>';
+  accountControl.append(button, menu);
+  nav.append(accountControl);
 
   const dialog = document.createElement('dialog');
   dialog.className = 'account-dialog';
@@ -19,7 +27,6 @@ function setupAccount(nav) {
       <h2 id="account-title">Регистрация</h2>
       <button type="button" class="secondary account-close" aria-label="Закрыть">×</button>
     </div>
-    <p class="account-profile" hidden></p>
     <form class="account-form">
       <div class="account-name-field">
         <label for="account-name">Имя</label>
@@ -35,28 +42,33 @@ function setupAccount(nav) {
         <button type="button" class="secondary account-switch">Уже есть аккаунт? Войти</button>
       </div>
     </form>
-    <div class="actions account-profile-actions" hidden><button type="button" class="secondary account-exit">Выйти</button></div>
     <p class="account-status" role="status" aria-live="polite"></p>`;
   document.body.append(dialog);
 
   const form = dialog.querySelector('form');
   const title = dialog.querySelector('h2');
   const nameField = dialog.querySelector('.account-name-field');
-  const profile = dialog.querySelector('.account-profile');
-  const profileActions = dialog.querySelector('.account-profile-actions');
   const status = dialog.querySelector('.account-status');
   const submit = form.querySelector('button[type="submit"]');
   const switchMode = dialog.querySelector('.account-switch');
-  const exit = dialog.querySelector('.account-exit');
+  const exit = menu.querySelector('.account-exit');
+  const pageStatus = document.getElementById('status');
   let registering = true;
   let account = null;
 
   function render() {
     button.textContent = account ? 'Аккаунт' : 'Регистрация';
-    title.textContent = account ? 'Аккаунт' : registering ? 'Регистрация' : 'Вход';
-    profile.textContent = account ? `${account.name} · ${account.email}` : '';
-    profile.hidden = !account;
-    profileActions.hidden = !account;
+    title.textContent = registering ? 'Регистрация' : 'Вход';
+    if (account) {
+      button.removeAttribute('aria-haspopup');
+      button.setAttribute('aria-controls', menu.id);
+      button.setAttribute('aria-expanded', String(!menu.hidden));
+    } else {
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.removeAttribute('aria-controls');
+      button.removeAttribute('aria-expanded');
+      menu.hidden = true;
+    }
     form.hidden = Boolean(account);
     nameField.hidden = !registering;
     form.elements.name.required = registering;
@@ -66,12 +78,34 @@ function setupAccount(nav) {
     switchMode.textContent = registering ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
   }
 
+  function showMenu(open) {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }
+
   button.addEventListener('click', () => {
+    if (account) {
+      showMenu(menu.hidden);
+      return;
+    }
     status.textContent = '';
     status.classList.remove('error');
     render();
     dialog.showModal();
-    if (!account) (registering ? form.elements.name : form.elements.email).focus();
+    (registering ? form.elements.name : form.elements.email).focus();
+  });
+  document.addEventListener('click', event => {
+    if (!menu.hidden && !accountControl.contains(event.target)) showMenu(false);
+  });
+  accountControl.addEventListener('focusout', event => {
+    if (!menu.hidden && !accountControl.contains(event.relatedTarget)) showMenu(false);
+  });
+  accountControl.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      event.preventDefault();
+      showMenu(false);
+      button.focus();
+    }
   });
   dialog.querySelector('.account-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
@@ -86,15 +120,15 @@ function setupAccount(nav) {
     (registering ? form.elements.name : form.elements.email).focus();
   });
 
-  async function submitAction(control, action) {
-    status.textContent = '';
-    status.classList.remove('error');
+  async function submitAction(control, action, message = status) {
+    message.textContent = '';
+    message.classList.remove('error');
     control.disabled = true;
     try {
       await action();
     } catch (error) {
-      status.textContent = error.message;
-      status.classList.add('error');
+      message.textContent = error.message;
+      message.classList.add('error');
     } finally {
       control.disabled = false;
     }
@@ -111,6 +145,7 @@ function setupAccount(nav) {
       if (isRegistration) {
         render();
         status.textContent = 'Регистрация завершена.';
+        if (dialog.open) dialog.querySelector('.account-close').focus();
         document.dispatchEvent(new CustomEvent('micropolis:account-changed', {detail: account}));
       } else {
         location.reload();
@@ -120,7 +155,7 @@ function setupAccount(nav) {
   exit.addEventListener('click', () => submitAction(exit, async () => {
     await api('/auth/logout', 'POST');
     location.reload();
-  }));
+  }, pageStatus));
   api('/auth/me').then(result => {
     if (account) return;
     account = result.account;
