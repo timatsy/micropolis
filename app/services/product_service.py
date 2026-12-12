@@ -16,7 +16,7 @@ def offer(db, product_id):
     return dict(id=product.id, name=product.name, price=product.price, category=product.category,
                 premium=plan.premium, limit=limit, terms=plan.terms, coverage=coverage, explanation=[
                     f"За {money(plan.premium)} полис на {DAYS} дней покрывает следующие события: {covered}.",
-                    f"Выплата покрывает подтверждённый ущерб в пределах {money(limit)} (цена товара за вычетом {money(LIMIT_REDUCTION)}).",
+                    f"Выплата покрывает подтверждённый ущерб в пределах {money(limit)}.",
                     plan.terms["3"],
                 ])
 
