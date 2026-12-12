@@ -10,3 +10,32 @@ textarea{font:inherit;width:100%;padding:10px;border:1px solid #81958b;border-ra
 .qr-panel img{display:block;width:min(224px,100%);height:auto;margin:12px 0}
 .photo-preview{display:block;width:auto;max-width:100%;max-height:210px;margin-top:12px;border-radius:8px}
 .consent input{width:auto;margin-right:8px}
+
+#damage {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+#damage::-webkit-inner-spin-button,
+#damage::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.account-control{position:relative;margin-left:auto}
+.account-trigger{background:#a6e9a1;color:#102e2a;padding:7px 13px}
+.account-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:5;min-width:150px;padding:5px;border:1px solid #ccd8d0;border-radius:12px;background:white;box-shadow:0 10px 24px #102e2a38}
+.account-menu a,.account-menu button{display:block;width:100%;padding:8px 11px;background:transparent;color:#193331;border-radius:7px;text-align:left;text-decoration:none;font:inherit;font-weight:650}
+.account-menu a:hover,.account-menu button:hover,.account-menu a:focus-visible,.account-menu button:focus-visible{background:#edf3ee;outline-color:#46826b}
+.account-dialog{border:1px solid #ccd8d0;border-radius:20px;padding:24px;width:min(460px,calc(100% - 32px));color:#193331;background:white;max-height:calc(100% - 32px);overflow:auto;box-shadow:0 12px 45px #102e2a38}
+.account-dialog::backdrop{background:#102e2a99}
+.account-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.account-close{font-size:1.45rem;line-height:1;padding:6px 11px}
+.account-status:empty{display:none}
+@media(max-width:480px){.account-dialog{padding:18px}}
+
+.profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 0}
+.profile-stat{padding:14px;border:1px solid #d6e4da;border-radius:12px;background:#f0f7ef}
+.profile-stat dt{font-weight:650;color:#436259}
+.profile-stat dd{margin:4px 0 0;font-size:1.55rem;font-weight:800;overflow-wrap:anywhere}
+.profile-feedback{margin-top:20px}

@@ -19,7 +19,7 @@ def make_engine(path=DATABASE):
 
 def initialize(engine):
     from app.config.products import CATALOG, PLANS, PREMIUM, plan_terms
-    from app.models import event, metric, policy, product, user
+    from app.models import account, event, metric, policy, product, user
     Base.metadata.create_all(engine)
     migrations = {
         "policies": {"user_id": "TEXT REFERENCES users(id)"},

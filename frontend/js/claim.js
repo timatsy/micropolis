@@ -15,7 +15,7 @@ function showDecision(result) {
     append(box, 'h3', result.image_analysis.source === 'gigachat' ? 'Описание GigaChat' : 'Фото в деморежиме');
     append(box, 'p', result.image_analysis.description);
   }
-  link(box, 'Оценить объяснение', '/ui/metrics.html?event=' + result.id);
+  link(box, 'Оценить объяснение', '/ui/profile.html?event=' + result.id);
 }
 
 run(async () => {
