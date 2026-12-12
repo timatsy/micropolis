@@ -20,8 +20,8 @@ class ApiTestCase(unittest.TestCase):
 class ProductsTest(ApiTestCase):
     def test_catalog_cart_and_pages(self):
         products = self.client.get("/products").json()
-        self.assertEqual(len(products), 10)
-        self.assertEqual({row["category"] for row in products}, {"Гаджеты", "Билеты", "Бытовая техника", "Спорт"})
+        self.assertEqual(len(products), 12)
+        self.assertEqual({row["category"] for row in products}, {"Гаджеты", "Билеты", "Бытовая техника", "Спорт", "Аренда"})
         self.assertEqual(self.client.get("/products/headphones").json()["price"], 3499)
         for route in ("/", "/ui/cart.html", "/ui/checkout.html", "/ui/claim.html", "/ui/profile.html"):
             self.assertEqual(self.client.get(route).status_code, 200)

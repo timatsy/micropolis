@@ -38,6 +38,17 @@ def _call_gigachat(prompt: str, max_tokens: int = 250, temperature: float = 0.1)
         return None
 
 
+def _offline_select_clause(question: str) -> int | None:
+    q = question.lower()
+    if any(word in q for word in ("потер", "укра", "краж", "износ", "брак", "дефект", "исключ", "не покры")):
+        return 2
+    if any(word in q for word in ("сколько", "сумм", "лимит", "выплат", "ущерб", "денег", "расч")):
+        return 1
+    if any(word in q for word in ("срок", "дней", "сколько действ", "что покры", "риск", "паден", "полом")):
+        return 0
+    return None
+
+
 def coverage(state):
     result = state["offer"]
     question = state.get("question", "").strip()
@@ -61,9 +72,11 @@ def coverage(state):
                 return {"result": {**result, "explanation": lines}}
         return {"result": result}
 
-    # Сценарий 2: Ответ на вопрос покупателя в корзине по 3 пунктам оффера
+    # Сценарий 2: Ответ на вопрос покупателя по 3 пунктам оффера
     lines = result["explanation"]
-    answer = {**result, "answer": " ".join(lines), "source": "Условия полиса"}
+    offline_idx = _offline_select_clause(question)
+    default_answer = lines[offline_idx] if offline_idx is not None else " ".join(lines)
+    answer = {**result, "answer": default_answer, "source": "Условия полиса"}
 
     raw_choice = _call_gigachat(coverage_prompt(question), max_tokens=25, temperature=0.0)
     selected = {"1": 0, "2": 1, "3": 2}.get(raw_choice) if raw_choice else None
@@ -83,10 +96,14 @@ def describe(state):
     amount_text = money(result["amount"])
     citations = result["citations"]
 
-    # Базовый детерминированный ответ (fallback при отсутствии API-ключа или ошибке)
-    status = f"Выплата: {amount_text}." if approved else "Отказ."
-    cites_text = " ".join(f'Пункт {c["clause"]}: «{c["text"]}»' for c in citations)
-    fallback_explanation = f"{status} Основание: {cites_text}"
+    # Лаконичный fallback без дублирования полного текста цитат (он выводится в блоке citations)
+    clause_nums = ", ".join(c["clause"] for c in citations)
+    if approved:
+        fallback_explanation = (
+            f"Выплата: {amount_text}. Событие входит в покрытие полиса, расчёт выполнен по пунктам {clause_nums} договора."
+        )
+    else:
+        fallback_explanation = f"Отказ. Событие не подлежит возмещению согласно пункту {clause_nums} договора."
 
     # Сценарий G3: Генерация объяснения вердикта через GigaChat с сохранением точной цитаты
     prompt = verdict_explanation_prompt(
@@ -98,7 +115,6 @@ def describe(state):
     )
     llm_text = _call_gigachat(prompt, max_tokens=280, temperature=0.1)
 
-    # Валидация: сумма/статус и все цитаты из калькулятора должны присутствовать в ответе
     if llm_text and all(c["text"] in llm_text for c in citations):
         if (approved and amount_text in llm_text) or (not approved and "Отказ" in llm_text):
             explanation = llm_text
