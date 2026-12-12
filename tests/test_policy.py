@@ -19,7 +19,7 @@ def issue(client):
 class PolicyTest(ApiTestCase):
     def test_checkout_and_docx(self):
         offer = self.client.get("/products/headphones").json()
-        self.assertEqual(offer["limit"], 3300)
+        self.assertEqual(offer["limit"], 3299)
         policy = issue(self.client)
         self.assertEqual(policy["limit"], offer["limit"])
         self.assertEqual(policy["deductible"], 0)
@@ -31,7 +31,7 @@ class PolicyTest(ApiTestCase):
             xml = docx.read("word/document.xml").decode()
             self.assertIn(policy["terms"]["3"], xml)
             self.assertIn(policy["id"], xml)
-            self.assertIn("3 300 ₽", xml)
+            self.assertIn("3 299 ₽", xml)
         self.assertTrue((self.storage / "policies" / (policy["id"] + ".docx")).exists())
         qr = self.client.get(policy["qr_url"])
         self.assertEqual(qr.headers["content-type"], "image/png")

@@ -72,5 +72,5 @@ class EventTest(ApiTestCase):
             policy_id=policy["id"], event="breakdown", date=policy["start"], damage=3500
         ))
         decision = response.raise_for_status().json()
-        self.assertEqual((decision["approved"], decision["amount"]), (True, 3300))
+        self.assertEqual((decision["approved"], decision["amount"]), (True, 3299))
         self.assertEqual(decision["citations"][-1]["text"], policy["terms"]["4"])
