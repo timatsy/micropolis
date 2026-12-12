@@ -14,3 +14,4 @@ class ProductView(BaseModel):
     premium: int
     limit: int
     explanation: list[str]
+    event_types: list[str]

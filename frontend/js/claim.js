@@ -20,9 +20,59 @@ function showDecision(result) {
 
 run(async () => {
   const options = await api('/options');
-  byId('policy').value = new URLSearchParams(location.search).get('policy') || '';
+  if (!Array.isArray(options.products)) {
+    throw new Error('Сервер использует прежнюю версию формы. Перезапустите приложение и обновите страницу.');
+  }
+  const params = new URLSearchParams(location.search);
+  const products = new Map(options.products.map(product => [product.id, product]));
+  byId('policy').value = params.get('policy') || '';
   const key = new URLSearchParams(location.hash.slice(1)).get('key');
-  for (const [code, label] of Object.entries(options.events)) byId('event').add(new Option(label, code));
+  const policyInput = byId('policy');
+  const eventInput = byId('event');
+  const productInput = byId('product');
+  for (const product of products.values()) productInput.add(new Option(product.name, product.id));
+  productInput.value = products.has(params.get('product')) ? params.get('product') : '';
+
+  function showEvents(events) {
+    eventInput.replaceChildren(new Option('Выберите вид события', ''));
+    for (const [code, label] of Object.entries(events)) eventInput.add(new Option(label, code));
+    byId('verdict').hidden = true;
+  }
+  function showProductEvents() {
+    showEvents(products.get(productInput.value)?.events ?? {});
+  }
+  productInput.addEventListener('change', () => {
+    policyInput.value = '';
+    policyInput.setCustomValidity('');
+    byId('status').textContent = 'Введите номер полиса для выбранного товара.';
+    showProductEvents();
+  });
+
+  async function loadEvents() {
+    const id = policyInput.value.trim();
+    byId('status').textContent = '';
+    showProductEvents();
+    policyInput.setCustomValidity(id ? 'Введите действительный номер полиса.' : '');
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return;
+    try {
+      const policy = await api('/policy/' + id + '/events?include_product=true', 'GET', undefined,
+        key ? {'X-Claim-Key': key} : {});
+      if (policyInput.value.trim() !== id) return;
+      if (!policy.product || !policy.events) {
+        throw new Error('Не удалось загрузить данные полиса. Перезапустите приложение и обновите страницу.');
+      }
+      if (!Array.from(productInput.options).some(option => option.value === policy.product)) {
+        productInput.add(new Option(policy.name, policy.product));
+      }
+      productInput.value = policy.product;
+      showEvents(policy.events);
+      policyInput.setCustomValidity('');
+    } catch (error) {
+      if (policyInput.value.trim() === id) byId('status').textContent = error.message;
+    }
+  }
+  policyInput.addEventListener('input', loadEvents);
+  await loadEvents();
   byId('day').value = byId('day').max = options.today;
   const file = byId('photo');
   const preview = byId('photoPreview');

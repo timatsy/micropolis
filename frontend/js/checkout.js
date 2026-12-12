@@ -16,7 +16,8 @@ run(async () => {
     if (policy.paid) append(article, 'p', 'Выплата уже одобрена.');
     const actions = append(article, 'div', '', 'actions');
     link(actions, 'Скачать полис DOCX', policy.docx_url);
-    link(actions, 'Проверить событие', '/claim?policy=' + policy.id);
+    const claim = new URLSearchParams({policy: policy.id, product: policy.product});
+    link(actions, 'Проверить событие', '/claim?' + claim);
     renderQr(article, policy.qr_url);
   }
 });

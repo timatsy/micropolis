@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from sqlalchemy import select
-from app.config.products import CATALOG, DAYS, EVENTS, PLANS
+from app.config.products import CATALOG, DAYS, EVENTS, PLANS, plan_event_types
 from app.models.product import InsuranceProduct, Product
 from app.models.user import CartItem, User
 from app.utils.helpers import money
@@ -14,7 +14,8 @@ def offer(db, product_id):
     coverage = PLANS[plan.id][1]
     covered = ", ".join(EVENTS[key].lower() for key in coverage)
     return dict(id=product.id, name=product.name, price=product.price, category=product.category,
-                premium=plan.premium, limit=limit, terms=plan.terms, coverage=coverage, explanation=[
+                premium=plan.premium, limit=limit, terms=plan.terms, coverage=coverage,
+                event_types=plan_event_types(plan.id), explanation=[
                     f"За {money(plan.premium)} полис на {DAYS} дней покрывает следующие события: {covered}.",
                     f"Выплата равна подтверждённому ущербу в пределах {money(limit)}.",
                     plan.terms["3"],

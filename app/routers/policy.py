@@ -1,7 +1,9 @@
 from urllib.parse import urlencode
 from uuid import UUID
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Header, Request, Response
+
+from app.config.products import CATALOG, EVENTS, LEGACY_EVENT_TYPES, plan_event_types
 
 from app.config.settings import PUBLIC_URL
 from app.generators.policy_docx import document
@@ -17,6 +19,23 @@ PRIVATE = {"Cache-Control": "no-store"}
 @router.get("/policies", response_model=list[PolicyView])
 def list_policies(request: Request, db: Db):
     return policies(db, request.state.user_id)
+
+@router.get("/policy/{policy_id}/events")
+def policy_events(policy_id: UUID, request: Request, db: Db, response: Response,
+                  x_claim_key: str = Header(default=""),
+                  include_product: bool = False):
+    policy = view(lookup(db, str(policy_id), request.state.user_id, x_claim_key))
+    codes = policy.get("event_types", LEGACY_EVENT_TYPES)
+    product = CATALOG.get(policy["product"])
+    if product:
+        allowed = set(plan_event_types(product[2]))
+        allowed.update(policy.get("coverage", ("drop", "liquid")))
+        codes = [code for code in codes if code in allowed]
+    events = {code: EVENTS[code] for code in codes}
+    response.headers.update(PRIVATE)
+    if include_product:
+        return {"product": policy["product"], "name": policy["name"], "events": events}
+    return events
 
 @router.get("/policy/{policy_id}")
 @router.get("/policies/{policy_id}", include_in_schema=False)
