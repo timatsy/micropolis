@@ -47,7 +47,7 @@ def prepare_policy(state):
     return {"policy": dict(id=state["request_id"], product=data["id"], name=data["name"],
                            premium=data["premium"], limit=data["limit"], deductible=0,
                            start=start.isoformat(), end=(start + timedelta(days=DAYS - 1)).isoformat(),
-                           version="2.0", terms=data["terms"], coverage=data["coverage"],
+                           version="2.1", terms=data["terms"], coverage=data["coverage"],
                            explanation=data["explanation"], claim_key=token_urlsafe(24))}
 
 def render_policy(state):

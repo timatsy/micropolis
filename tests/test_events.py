@@ -65,3 +65,12 @@ class EventTest(ApiTestCase):
                                   files={"photo": ("large.jpg", b"x" * (5 * 1024 * 1024 + 1), "image/jpeg")})
         self.assertEqual(result.status_code, 413)
         self.assertEqual(self.client.get("/metrics").json()["events"], 0)
+
+    def test_damage_above_limit_caps_payout_without_second_deduction(self):
+        policy = issue(self.client)
+        response = self.client.post("/events/claim", json=dict(
+            policy_id=policy["id"], event="breakdown", date=policy["start"], damage=3500
+        ))
+        decision = response.raise_for_status().json()
+        self.assertEqual((decision["approved"], decision["amount"]), (True, 3300))
+        self.assertEqual(decision["citations"][-1]["text"], policy["terms"]["4"])
