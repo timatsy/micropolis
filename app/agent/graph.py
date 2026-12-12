@@ -19,8 +19,10 @@ class ClaimState(TypedDict, total=False):
     event: str
     happened: str
     damage: int
+    description: str
     image_analysis: dict | None
     result: dict
+
 
 class PhotoState(TypedDict, total=False):
     photo: bytes
