@@ -11,8 +11,10 @@ class OfferState(TypedDict, total=False):
 class PolicyState(OfferState, total=False):
     request_id: str
     start: str
+    holder: dict
     policy: dict
     docx: bytes
+
 
 class ClaimState(TypedDict, total=False):
     policy: dict
