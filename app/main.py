@@ -3,13 +3,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from app.config.settings import HOST, PORT, ROOT, STORAGE
 from app.models.database import initialize, make_engine
-from app.routers import cart, checkout, events, metrics, policy, products
-from app.utils.helpers import browser_token
-
-COOKIE = "micropolis_session"
+from app.routers import account, cart, checkout, events, metrics, policy, products
+from app.services.account_service import ACCOUNT_COOKIE, BROWSER_COOKIE, session_context
 
 def create_app(engine=None, storage=STORAGE):
     if engine is None:
@@ -26,16 +25,19 @@ def create_app(engine=None, storage=STORAGE):
 
     @app.middleware("http")
     async def session(request: Request, call_next):
-        original = request.cookies.get(COOKIE)
-        token = browser_token(original)
-        request.state.user_id = token
+        original = request.cookies.get(BROWSER_COOKIE)
+        user_id, account_session = await run_in_threadpool(
+            session_context, engine, original, request.cookies.get(ACCOUNT_COOKIE)
+        )
+        request.state.user_id = user_id
+        request.state.account_session = account_session
         response = await call_next(request)
-        if original != token:
-            response.set_cookie(COOKIE, token, httponly=True, samesite="strict",
+        if account_session is None and original != user_id:
+            response.set_cookie(BROWSER_COOKIE, user_id, httponly=True, samesite="strict",
                                 secure=request.url.scheme == "https", max_age=31536000)
         return response
 
-    for router in (products, cart, checkout, policy, events, metrics):
+    for router in (account, products, cart, checkout, policy, events, metrics):
         app.include_router(router.router)
 
     @app.get("/", include_in_schema=False)
