@@ -54,9 +54,15 @@ def process(db, user_id, claim, storage, photo=None):
     old = duplicate(db, policy_id, claim)
     if old is not None:
         return replay(old, user_id, policy)
-    result = claim_graph.invoke(dict(policy=view(policy), event=claim.event,
-                                    happened=claim.date.isoformat(), damage=claim.damage,
-                                    image_analysis=image_analysis))["result"]
+    result = claim_graph.invoke(dict(
+        policy=view(policy),
+        event=claim.event,
+        happened=claim.date.isoformat(),
+        damage=claim.damage,
+        description=claim.description,
+        image_analysis=image_analysis,
+    ))["result"]
+
     event_id = str(uuid4())
     filename = f"{event_id}.jpg" if photo is not None else None
     ensure_user(db, user_id)
