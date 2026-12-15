@@ -50,13 +50,15 @@ def check_photo(photo, policy):
     image = photo_graph.invoke({"photo": photo})["image_analysis"]
     if not image:
         raise HTTPException(503, "GigaChat не смог проверить фото. Повторите отправку позже.")
+    target = {"concert": "афишу концерта", "train": "объявление о рейсе или расписание поездов",
+              "train-seat": "объявление о рейсе или расписание поездов"}.get(policy["product"], "застрахованный товар")
     if image["product"] == "unknown":
-        raise HTTPException(422, f'На фото не удалось распознать «{policy["name"]}». Загрузите более чёткий снимок.')
+        raise HTTPException(422, f'На фото не удалось распознать {target}. Загрузите более чёткий снимок.')
     expected = "train" if policy["product"] == "train-seat" else policy["product"]
     if image["product"] != expected:
         detected = PHOTO_PRODUCTS.get(image["product"], "Другой предмет")
         raise HTTPException(422, f'Фото не соответствует полису «{policy["name"]}». '
-                                 f'На снимке распознано «{detected}». Загрузите фото застрахованного товара.')
+                                 f'На снимке распознано «{detected}». На фото должно быть видно {target}.')
     return image
 
 

@@ -39,7 +39,17 @@ def review_claim(policy, claim, image):
         '{"event":"код","fact":"цитата","damage_conflict":false,"product_conflict":false}. '
         "product_conflict — true, если описание события или снимка прямо относится к другому "
         "товару, например описан разбитый смартфон при страховании билета. Упоминание телефона "
-        "как носителя электронного билета не является противоречием. "
+        "как носителя афиши не является противоречием. Афиша концерта соответствует билету "
+        "на концерт, расписание поездов — железнодорожному билету. Афиша не доказывает отмену. "
+        "Учитывай отрицания и итог события. Не путай отмену организатором и отказ клиента. "
+        "Для билетов missed означает, что сам пассажир или зритель опоздал. "
+        "Если транспорт или выступление задержались, но состоялись, это other. "
+        "Повреждение при доставке требует явного указания на перевозку товара. "
+        f"Полный список разрешённых кодов event для этого полиса: {', '.join(events)}. "
+        "Когда причина не относится ни к одному конкретному виду, верни other. "
+        "Не добавляй новые коды, даже если можно точнее назвать причину. "
+        "Если описание бессмысленно, оставь выбранное событие, верни пустой fact, "
+        "не выдумывай причину или сумму из случайных чисел. "
         "event — наиболее подходящий код из видов. При недостатке данных оставь выбранный вид. "
         "Не выводи причину из внешнего вида. Отсутствие видимых дефектов не исключает поломку. "
         "fact — короткий дословный фрагмент описания о событии без сумм и личных данных "
@@ -48,14 +58,22 @@ def review_claim(policy, claim, image):
     )
     try:
         client = authorized_client(credentials)
-        response = call_gigachat(client.chat, {
-            "model": os.getenv("GIGACHAT_MODEL") or "GigaChat-2",
-            "messages": [{"role": "system", "content": instructions},
-                         {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}],
-            "temperature": 0.1, "max_tokens": 200,
-        })
-        raw = response.choices[0].message.content.strip()
-        data = json.loads(raw.removeprefix("```json").removeprefix("```").removesuffix("```"))
+        for attempt in range(2):
+            response = call_gigachat(client.chat, {
+                "model": os.getenv("GIGACHAT_MODEL") or "GigaChat-2",
+                "messages": [{"role": "system", "content": instructions},
+                             {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}],
+                "temperature": 0.1, "max_tokens": 200,
+            })
+            raw = response.choices[0].message.content.strip()
+            data = json.loads(raw.removeprefix("```json").removeprefix("```").removesuffix("```"))
+            if data.get("event") in events or data.get("product_conflict") or data.get("damage_conflict"):
+                break
+            if attempt == 0:
+                instructions += (
+                    "Предыдущий код не входит в полис. Снова сопоставь факты с перечнем. "
+                    f"Верни только один из кодов {list(events)}. Всё остальное обозначь other."
+                )
         if data.get("product_conflict") is True or data.get("damage_conflict") is True:
             return {"product_conflict": data.get("product_conflict") is True,
                     "damage_conflict": data.get("damage_conflict") is True}
@@ -63,9 +81,14 @@ def review_claim(policy, claim, image):
             type(data.get(key)) is not bool for key in ("damage_conflict", "product_conflict")
         ):
             return None
-        fact = data.get("fact", "").strip().rstrip(".!?")
-        if len(fact) > 120 or any(c.isdigit() for c in fact) or fact not in claim.description or any(c in fact for c in ".!?\n"):
-            fact = ""
+        fragments = re.split(r"[.!?\n]", data.get("fact") or "")
+        fact = next((part.strip() for part in fragments
+                     if 4 <= len(part.strip()) <= 120 and part.strip() in claim.description
+                     and not any(c.isdigit() for c in part)), "")
+        if not fact and data["event"] == "other":
+            first = re.split(r"[.!?\n]", claim.description, maxsplit=1)[0].strip()
+            if 4 <= len(first) <= 120 and not any(c.isdigit() for c in first):
+                fact = first
         return {"event": data["event"], "fact": fact, "damage_conflict": data["damage_conflict"],
                 "product_conflict": data["product_conflict"]}
     except TransportError:
@@ -81,25 +104,34 @@ def explain_claim(state):
     review = state.get("review")
     event = EVENTS[state["event"]]
     detail = review["fact"] if review else ""
-    subject = f'«{event}»'
+    damage = money(state["damage"])
+    name = policy.get("name", "Учебный полис")
+    summary = f'По полису «{name}» заявлен ущерб {damage} по событию «{event.lower()}».'
     if detail:
-        subject += f' («{detail}»)'
-    summary = f'Заявлено событие {subject}, подтверждённый ущерб — {money(state["damage"])}.'
-    image = state.get("image_analysis")
-    if review and image and image["source"] == "gigachat":
-        summary = summary[:-1] + ", фото учтено при анализе."
+        detail = detail.replace("«", "„").replace("»", "“")
+        summary = f'В заявлении указано «{detail}», подтверждённый ущерб — {damage}.'
     clause = result["citations"][0]["clause"]
     if result["approved"]:
         limit = money(policy["limit"])
-        reason = f'Событие входит в покрытие по пункту 2, лимит по пункту 4 — {limit}.'
-        deduction = policy["deductible"]
-        adjustment = f' после вычета франшизы {money(deduction)}' if deduction else ""
-        return f'{summary} {reason} Выплата{adjustment} составит {money(result["amount"])}.'
+        reason = f'Событие «{event.lower()}» входит в покрытие по пункту 2.'
+        amount = money(result["amount"])
+        if policy["deductible"]:
+            deduction = money(policy["deductible"])
+            payment = f'По пункту 4 с учётом лимита {limit} и франшизы {deduction} выплата составит {amount}.'
+        elif state["damage"] > policy["limit"]:
+            payment = f'Ущерб превышает лимит по пункту 4, поэтому выплата ограничена суммой {amount}.'
+        else:
+            payment = f'Ущерб в пределах лимита {limit}, поэтому по пункту 4 выплата составит {amount}.'
+        return f'{summary} {reason} {payment}'
+    coverage = ", ".join(EVENTS[code].lower() for code in policy.get("coverage", ()))
     reasons = {
-        "1": "дата события вне срока действия полиса",
-        "3": "выбранное событие не входит в покрытие",
-        "4": "после применения лимита и франшизы сумма равна нулю" if policy["deductible"]
-             else "подтверждённый ущерб или лимит равен нулю",
-        "5": "по этому полису уже была выплата",
+        "1": f'дата события {state["happened"]} вне срока действия полиса с {policy["start"]} по {policy["end"]}',
+        "3": f'событие «{event.lower()}» не входит в покрытие этого полиса',
+        "4": "подтверждённый ущерб равен нулю" if not state["damage"]
+             else "после применения лимита и франшизы сумма равна нулю",
+        "5": "по полису уже была выплата, а повторная выплата не предусмотрена",
     }
+    if clause == "3" and coverage:
+        cause = "указанная причина" if state["event"] == "other" else f'событие «{event.lower()}»'
+        reasons["3"] = f'{cause} не входит в покрытие ({coverage})'
     return f'{summary} В выплате отказано по пункту {clause}, поскольку {reasons[clause]}.'

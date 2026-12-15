@@ -58,6 +58,12 @@ run(async () => {
   productInput.value = products.has(params.get('product')) ? params.get('product') : '';
 
   function showEvents(events) {
+    const photoLabels = {
+      concert: 'Фото афиши концерта',
+      train: 'Фото объявления о рейсе или расписания поездов',
+      'train-seat': 'Фото объявления о рейсе или расписания поездов',
+    };
+    byId('photoLabel').textContent = photoLabels[productInput.value] || 'Фото застрахованного товара';
     eventInput.replaceChildren(new Option('Выберите вид события', ''));
     for (const [code, label] of Object.entries(events)) eventInput.add(new Option(label, code));
     byId('verdict').hidden = true;
