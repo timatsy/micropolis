@@ -39,6 +39,8 @@ async def claim_input(request):
     try:
         values = {key: value for key, value in form.items() if isinstance(value, str)}
         values["damage"] = int(values.get("damage", ""))
+        # Multipart encodes textarea line breaks as CRLF, while the browser counts each as one.
+        values["description"] = values.get("description", "").replace("\r\n", "\n")
         entry = form.get("photo")
         if not isinstance(entry, UploadFile) or not entry.filename:
             raise HTTPException(422, "Приложите фотографию события.")

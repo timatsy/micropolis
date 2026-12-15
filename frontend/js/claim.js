@@ -23,6 +23,25 @@ function showDecision(result) {
   link(box, 'Оценить объяснение', '/ui/profile.html?event=' + result.id);
 }
 
+const description = byId('description');
+const descriptionCount = byId('descriptionCount');
+
+function updateDescription() {
+  const text = description.value;
+  descriptionCount.textContent = text.length + ' / ' + description.maxLength;
+  description.setCustomValidity(text && !text.trim() ? 'Опишите, что произошло.' : '');
+  if (!CSS.supports('field-sizing', 'content')) {
+    description.style.height = 'auto';
+    const borders = description.offsetHeight - description.clientHeight;
+    description.style.height = (description.scrollHeight + borders) + 'px';
+  }
+}
+
+description.addEventListener('input', updateDescription);
+window.addEventListener('pageshow', updateDescription);
+window.addEventListener('resize', updateDescription);
+updateDescription();
+
 run(async () => {
   const options = await api('/options');
   if (!Array.isArray(options.products)) {
@@ -83,10 +102,6 @@ run(async () => {
   const preview = byId('photoPreview');
   const form = byId('claim');
   const errorBox = byId('claimError');
-  const description = byId('description');
-  description.addEventListener('input', () => {
-    description.setCustomValidity(description.value.trim() ? '' : 'Опишите, что произошло.');
-  });
   form.addEventListener('input', () => {
     byId('verdict').hidden = true;
     errorBox.hidden = true;

@@ -9,7 +9,7 @@ class ClaimRequest(BaseModel):
     event: Literal["drop", "liquid", "theft", "loss", "wear", "defect", "other", "breakdown", "cancellation", "missed", "refund", "puncture", "delivery_damage"]
     date: date
     damage: int = Field(strict=True, ge=0, le=1_000_000_000)
-    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=700)]
     qr_key: str = Field(default="", max_length=64)
 
 class FeedbackRequest(BaseModel):

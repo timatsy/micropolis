@@ -39,3 +39,22 @@ textarea{font:inherit;width:100%;padding:10px;border:1px solid #81958b;border-ra
 .profile-stat dt{font-weight:650;color:#436259}
 .profile-stat dd{margin:4px 0 0;font-size:1.55rem;font-weight:800;overflow-wrap:anywhere}
 .profile-feedback{margin-top:20px}
+
+.description-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+#descriptionCount {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+#description {
+  display: block;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  field-sizing: content;
+  min-height: calc(3lh + 22px);
+}
