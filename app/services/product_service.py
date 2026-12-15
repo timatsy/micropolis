@@ -1,10 +1,6 @@
 from fastapi import HTTPException
 from sqlalchemy import select
-<<<<<<< HEAD
-from app.config.products import CATALOG, DAYS, EVENTS, PLANS, plan_event_types
-=======
-from app.config.products import CATALOG, DAYS, EVENTS, LIMIT_REDUCTION, PLANS
->>>>>>> 16cd7ff74811c2409d1ff0c8de8e0b2db11509f5
+from app.config.products import CATALOG, DAYS, EVENTS, LIMIT_REDUCTION, PLANS, plan_event_types
 from app.models.product import InsuranceProduct, Product
 from app.models.user import CartItem, User
 from app.utils.helpers import money

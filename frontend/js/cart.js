@@ -36,8 +36,8 @@ function renderProducts(products) {
     const article = append(items, 'article', '');
     append(article, 'h2', product.name);
     append(article, 'p', 'Товар ' + rub(product.price) + ' · полис ' + rub(product.premium), 'amount');
-    const actions = append(article, 'div', '', 'actions');
     if (page === 'catalog') {
+      const actions = append(article, 'div', '', 'actions');
       const button = append(actions, 'button', 'Добавить в корзину');
       button.addEventListener('click', () => run(async () => {
         await api('/cart', 'POST', {product_id: product.id});
@@ -49,7 +49,9 @@ function renderProducts(products) {
     append(card, 'h3', 'Микрополис на 30 дней');
     const explanation = append(card, 'ol', '');
     product.explanation.forEach(line => append(explanation, 'li', line));
-    append(article, 'p', 'Всего с полисом ' + rub(product.price + product.premium));
+    const total = append(article, 'p', 'Всего с полисом ', 'total');
+    append(total, 'strong', rub(product.price + product.premium));
+    const actions = append(article, 'div', '', 'actions');
     const checkout = append(actions, 'button', 'Оформить с полисом');
     checkout.addEventListener('click', () => run(async () => {
       if (!pending.has(product.id)) pending.set(product.id, crypto.randomUUID());
