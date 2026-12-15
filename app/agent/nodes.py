@@ -5,7 +5,7 @@ from app.agent.calculator import decide
 from app.agent.prompts import coverage_prompt
 from app.config.products import DAYS
 from app.generators.policy_docx import document
-from app.utils.helpers import money
+from app.agent.claim_review import explain_claim
 
 def coverage(state):
     result = state["offer"]
@@ -35,10 +35,8 @@ def calculate(state):
 
 def describe(state):
     result = state["result"]
-    status = (f'Выплата составит {money(result["amount"])}.'
-              if result["approved"] else "По этому событию выплата не предусмотрена.")
-    clause = result["citations"][0]
-    return {"result": {**result, "explanation": f'{status} Основание: пункт {clause["clause"]}.',
+    return {"result": {**result, "explanation": explain_claim(state),
+                       "analysis_source": "gigachat" if state.get("review") else "rules",
                        "image_analysis": state.get("image_analysis")}}
 
 def prepare_policy(state):

@@ -33,7 +33,7 @@ async def claim_input(request):
     if content_type != "multipart/form-data":
         raise HTTPException(415, "Ожидается JSON или форма с фотографией.")
     try:
-        form = await MultiPartParser(request.headers, bounded_stream(request), max_files=1, max_fields=7,
+        form = await MultiPartParser(request.headers, bounded_stream(request), max_files=1, max_fields=8,
                                     max_part_size=8192).parse()
     except MultiPartException as exc:
         status = 413 if exc.message == "Слишком большой запрос." else 422

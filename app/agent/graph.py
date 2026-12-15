@@ -19,6 +19,7 @@ class ClaimState(TypedDict, total=False):
     event: str
     happened: str
     damage: int
+    review: dict | None
     image_analysis: dict | None
     result: dict
 

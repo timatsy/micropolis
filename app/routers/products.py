@@ -31,5 +31,5 @@ def options(db: Db, response: Response):
         for item in catalog(db)
     ]
     return dict(events=EVENTS, products=products, today=today().isoformat(), vision_enabled=bool(
-        getenv("GIGACHAT_VISION_MODEL") and (getenv("GIGACHAT_CREDENTIALS") or getenv("GIGACHAT_API_KEY"))
+        getenv("GIGACHAT_CREDENTIALS") or getenv("GIGACHAT_API_KEY")
     ))

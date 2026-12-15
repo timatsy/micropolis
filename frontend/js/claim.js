@@ -7,13 +7,18 @@ function showDecision(result) {
   box.classList.toggle('bad', !result.approved);
   append(box, 'h3', result.approved ? 'Выплата одобрена' : 'Отказ в выплате');
   append(box, 'div', rub(result.amount), 'amount');
+  append(box, 'p', result.analysis_source === 'gigachat'
+    ? 'Анализ GigaChat · расчёт по полису'
+    : 'Расчёт по полису без анализа заявления GigaChat', 'subtle');
   if (result.explanation) append(box, 'p', result.explanation);
   for (const item of result.citations) {
     append(box, 'blockquote', 'Пункт ' + item.clause + '. «' + item.text + '»');
   }
   if (result.image_analysis) {
-    append(box, 'h3', result.image_analysis.source === 'gigachat' ? 'Описание GigaChat' : 'Фото в деморежиме');
-    append(box, 'p', result.image_analysis.description);
+    const details = document.createElement('details');
+    append(details, 'summary', result.image_analysis.source === 'gigachat' ? 'Что увидел GigaChat на фото' : 'Фото не анализировалось');
+    append(details, 'p', result.image_analysis.description);
+    box.append(details);
   }
   link(box, 'Оценить объяснение', '/ui/profile.html?event=' + result.id);
 }
@@ -76,13 +81,20 @@ run(async () => {
   byId('day').value = byId('day').max = options.today;
   const file = byId('photo');
   const preview = byId('photoPreview');
+  const analyze = byId('analyze');
+  byId('analysisOptions').hidden = !options.vision_enabled;
+  analyze.checked = options.vision_enabled;
+  function updateConsent() {
+    byId('visionOptions').hidden = !file.files.length || !analyze.checked;
+    byId('visionConsent').checked = false;
+  }
+  analyze.addEventListener('change', updateConsent);
   let previewUrl = '';
   file.addEventListener('change', () => {
     file.setCustomValidity(file.files[0]?.size > 5 * 1024 * 1024 ? 'Выберите фото до 5 МБ.' : '');
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     const chosen = file.files[0];
-    byId('visionOptions').hidden = !chosen || !options.vision_enabled;
-    if (!chosen) byId('visionConsent').checked = false;
+    updateConsent();
     preview.hidden = !chosen;
     if (chosen) {
       previewUrl = URL.createObjectURL(chosen);
@@ -99,7 +111,15 @@ run(async () => {
       const body = new FormData(event.currentTarget);
       if (key) body.set('qr_key', key);
       if (!file.files.length) body.delete('photo');
-      showDecision(await api('/events/claim', 'POST', body));
+      const progress = byId('progress');
+      progress.textContent = analyze.checked ? 'GigaChat проверяет заявление…' : 'Проверяем условия полиса…';
+      progress.hidden = false;
+      try {
+        showDecision(await api('/events/claim', 'POST', body));
+        byId('verdict').scrollIntoView({block: 'nearest'});
+      } finally {
+        progress.hidden = true;
+      }
     }, event.submitter);
   });
 });

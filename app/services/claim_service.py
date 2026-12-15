@@ -4,6 +4,8 @@ from uuid import uuid4
 from fastapi import HTTPException
 from sqlalchemy import select
 
+from app.agent.claim_review import review_claim
+from app.config.products import EVENTS
 from app.agent.graph import claim_graph, photo_graph
 from app.agent.vision import prepare_photo
 from app.models.event import Event
@@ -37,17 +39,26 @@ def process(db, user_id, claim, storage, photo=None):
         raise HTTPException(422, "Введите дату уже произошедшего события.")
     policy_id = str(claim.policy_id)
     image_analysis = None
+    policy = lookup(db, policy_id, user_id, claim.qr_key)
+    old = duplicate(db, policy_id, claim)
+    if old is not None:
+        return replay(old, user_id, policy)
+    snapshot = view(policy)
+    db.rollback()
     if photo is not None:
-        policy = lookup(db, policy_id, user_id, claim.qr_key)
-        old = duplicate(db, policy_id, claim)
-        if old is not None:
-            return replay(old, user_id, policy)
-        db.rollback()
         try:
             photo = prepare_photo(photo)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         image_analysis = photo_graph.invoke(dict(photo=photo, consent=claim.vision_consent))["image_analysis"]
+
+    # Complete external requests before taking the SQLite write lock.
+    review = review_claim(snapshot, claim, image_analysis) if claim.analyze else None
+    if review and review["damage_conflict"]:
+        raise HTTPException(422, "GigaChat обнаружил разные суммы ущерба. Уточните сумму или отключите анализ.")
+    if review and review["event"] != claim.event:
+        suggested = EVENTS[review["event"]]
+        raise HTTPException(422, f"По данным GigaChat подходит вид «{suggested}». Проверьте выбор или отключите анализ.")
 
     db.connection().exec_driver_sql("BEGIN IMMEDIATE")
     policy = lookup(db, policy_id, user_id, claim.qr_key)
@@ -56,7 +67,7 @@ def process(db, user_id, claim, storage, photo=None):
         return replay(old, user_id, policy)
     result = claim_graph.invoke(dict(policy=view(policy), event=claim.event,
                                     happened=claim.date.isoformat(), damage=claim.damage,
-                                    image_analysis=image_analysis))["result"]
+                                    image_analysis=image_analysis, review=review))["result"]
     event_id = str(uuid4())
     filename = f"{event_id}.jpg" if photo is not None else None
     ensure_user(db, user_id)

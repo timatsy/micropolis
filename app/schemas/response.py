@@ -15,4 +15,5 @@ class Decision(BaseModel):
     amount: int
     citations: list[Citation]
     explanation: str = ""
+    analysis_source: Literal["rules", "gigachat"] = "rules"
     image_analysis: VisionResult | None = None
