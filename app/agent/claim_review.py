@@ -2,7 +2,9 @@ import json
 import os
 import re
 
-from app.agent.giga_client import authorized_client
+from httpx import TransportError
+
+from app.agent.giga_client import authorized_client, call_gigachat
 from app.config.products import EVENTS, LEGACY_EVENT_TYPES
 from app.utils.helpers import money
 
@@ -46,7 +48,7 @@ def review_claim(policy, claim, image):
     )
     try:
         client = authorized_client(credentials)
-        response = client.chat({
+        response = call_gigachat(client.chat, {
             "model": os.getenv("GIGACHAT_MODEL") or "GigaChat-2",
             "messages": [{"role": "system", "content": instructions},
                          {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}],
@@ -66,6 +68,8 @@ def review_claim(policy, claim, image):
             fact = ""
         return {"event": data["event"], "fact": fact, "damage_conflict": data["damage_conflict"],
                 "product_conflict": data["product_conflict"]}
+    except TransportError:
+        raise
     except Exception as exc:
         print(f"GigaChat claim fallback: {type(exc).__name__}", flush=True)
         return None

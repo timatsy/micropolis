@@ -4,7 +4,9 @@ from io import BytesIO
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from app.agent.giga_client import authorized_client
+from httpx import TransportError
+
+from app.agent.giga_client import authorized_client, call_gigachat
 from app.config.products import CATALOG
 from app.config.settings import MAX_PHOTO_BYTES
 
@@ -46,14 +48,14 @@ def analyze_photo(photo):
     model = os.getenv("GIGACHAT_VISION_MODEL") or "GigaChat-2-Pro"
     try:
         client = authorized_client(credentials)
-        uploaded = client.upload_file(("event.jpg", photo, "image/jpeg"), purpose="general")
+        uploaded = call_gigachat(client.upload_file, ("event.jpg", photo, "image/jpeg"), purpose="general")
         try:
-            result = client.chat({"model": model, "messages": [{
+            result = call_gigachat(client.chat, {"model": model, "messages": [{
                 "role": "user", "attachments": [uploaded.id_], "content": PHOTO_PROMPT,
             }], "max_tokens": 220, "temperature": 0.1})
         finally:
             try:
-                client.delete_file(uploaded.id_)
+                call_gigachat(client.delete_file, uploaded.id_)
             except Exception as exc:
                 print(f"GigaChat vision cleanup: {type(exc).__name__}", flush=True)
         raw = result.choices[0].message.content.strip()
@@ -63,6 +65,8 @@ def analyze_photo(photo):
         if not description or (product not in PHOTO_PRODUCTS and product not in ("unknown", "other")):
             return None
         return dict(source="gigachat", product=product, description=description[:500])
+    except TransportError:
+        raise
     except Exception as exc:
         print(f"GigaChat vision error: {type(exc).__name__}", flush=True)
         return None

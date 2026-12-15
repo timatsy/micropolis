@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
+from httpx import TransportError
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
@@ -62,7 +63,12 @@ async def claim_input(request):
 }}})
 async def claim(request: Request, db: Db):
     data, photo = await claim_input(request)
-    return await run_in_threadpool(process, db, request.state.user_id, data, request.app.state.storage, photo)
+    try:
+        return await run_in_threadpool(process, db, request.state.user_id, data, request.app.state.storage, photo)
+    except TransportError as exc:
+        print(f"GigaChat connection failed: {type(exc).__name__}", flush=True)
+        raise HTTPException(503, "Нет связи с GigaChat. Заявление не зарегистрировано. "
+                                 "Повторите отправку, когда соединение восстановится.") from exc
 
 @router.get("/{event_id}", response_model=Decision)
 def decision(event_id: UUID, request: Request, db: Db):

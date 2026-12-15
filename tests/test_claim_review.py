@@ -3,6 +3,7 @@ import os
 from io import BytesIO
 from uuid import uuid4
 
+from httpx import ConnectTimeout
 from PIL import Image
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -110,3 +111,27 @@ class ClaimReviewTest(ClaimFormTestCase):
         self.assertIn("сумма ущерба", response.json()["detail"])
         data["description"] = "Ущерб составил 1800 рублей. Покупка стоила 3499 рублей."
         self.assertEqual(self.submit_claim(data).raise_for_status().json()["amount"], 1800)
+
+    @patch.dict(os.environ, {"GIGACHAT_CREDENTIALS": "fixture"})
+    @patch("app.agent.giga_client.sleep")
+    @patch("app.agent.giga_client.claim_client")
+    def test_network_failure_can_be_resubmitted(self, factory, sleep):
+        from app.agent.vision import analyze_photo
+
+        policy = issue(self.client)
+        data = dict(policy_id=policy["id"], date=policy["start"], event="breakdown",
+                    damage=1200, description="Наушник перестал работать")
+        client = factory.return_value
+        client.get_token.side_effect = ConnectTimeout("offline")
+        self.vision.side_effect = analyze_photo
+        response = self.submit_claim(data)
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Нет связи с GigaChat", response.json()["detail"])
+        self.assertEqual(client.get_token.call_count, 3)
+        client.upload_file.assert_not_called()
+        self.assertEqual(self.client.get("/metrics").json()["events"], 0)
+        self.vision.side_effect = None
+        with patch("app.services.claim_service.review_claim", return_value={
+            "event": "breakdown", "fact": "", "damage_conflict": False, "product_conflict": False,
+        }):
+            self.assertTrue(self.submit_claim(data).raise_for_status().json()["approved"])
