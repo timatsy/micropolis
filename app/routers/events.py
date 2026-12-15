@@ -25,13 +25,10 @@ async def bounded_stream(request):
 
 async def claim_input(request):
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-    if content_type == "application/json":
-        try:
-            return ClaimRequest.model_validate(await request.json()), None
-        except ValueError as exc:
-            raise HTTPException(422, "Проверьте поля обращения.") from exc
+    if content_type in ("application/json", "application/x-www-form-urlencoded"):
+        raise HTTPException(422, "Приложите фотографию события.")
     if content_type != "multipart/form-data":
-        raise HTTPException(415, "Ожидается JSON или форма с фотографией.")
+        raise HTTPException(415, "Отправьте форму с фотографией.")
     try:
         form = await MultiPartParser(request.headers, bounded_stream(request), max_files=1, max_fields=8,
                                     max_part_size=8192).parse()
@@ -42,8 +39,12 @@ async def claim_input(request):
         values = {key: value for key, value in form.items() if isinstance(value, str)}
         values["damage"] = int(values.get("damage", ""))
         entry = form.get("photo")
-        photo = await entry.read(MAX_PHOTO_BYTES + 1) if isinstance(entry, UploadFile) and entry.filename else None
-        if photo is not None and len(photo) > MAX_PHOTO_BYTES:
+        if not isinstance(entry, UploadFile) or not entry.filename:
+            raise HTTPException(422, "Приложите фотографию события.")
+        photo = await entry.read(MAX_PHOTO_BYTES + 1)
+        if not photo:
+            raise HTTPException(422, "Файл пуст. Выберите другую фотографию.")
+        if len(photo) > MAX_PHOTO_BYTES:
             raise HTTPException(413, "Загрузите фотографию размером до 5 МБ.")
         return ClaimRequest.model_validate(values), photo
     except (ValueError, ValidationError) as exc:
@@ -52,12 +53,11 @@ async def claim_input(request):
         await form.close()
 
 @router.post("/claim", response_model=Decision, openapi_extra={"requestBody": {"required": True, "content": {
-    "application/json": {"schema": ClaimRequest.model_json_schema()},
     "multipart/form-data": {"schema": {
         "type": "object",
         "properties": {**ClaimRequest.model_json_schema()["properties"],
                        "photo": {"type": "string", "format": "binary"}},
-        "required": ["policy_id", "event", "date", "damage"],
+        "required": [*ClaimRequest.model_json_schema()["required"], "photo"],
     }},
 }}})
 async def claim(request: Request, db: Db):

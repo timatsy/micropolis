@@ -8,10 +8,10 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from tests.test_policy import issue
-from tests.test_products import ApiTestCase
+from tests.test_events import ClaimFormTestCase
 
 
-class ClaimReviewTest(ApiTestCase):
+class ClaimReviewTest(ClaimFormTestCase):
     @patch.dict(os.environ, {"GIGACHAT_CREDENTIALS": "fixture"})
     @patch("app.agent.claim_review.authorized_client")
     def test_analysis_and_correction_before_payment(self, factory):
@@ -23,10 +23,10 @@ class ClaimReviewTest(ApiTestCase):
                      damage_conflict=False, product_conflict=False, amount=999999)
         message = SimpleNamespace(content=json.dumps(reply))
         client.chat.return_value.choices = [SimpleNamespace(message=message)]
-        response = self.client.post("/events/claim", json=data)
+        response = self.submit_claim(data)
         self.assertEqual(response.status_code, 422)
         data["event"] = "breakdown"
-        result = self.client.post("/events/claim", json=data).raise_for_status().json()
+        result = self.submit_claim(data).raise_for_status().json()
         self.assertEqual(result["analysis_source"], "gigachat")
         self.assertEqual(result["amount"], min(5000, policy["limit"]))
         self.assertIn(reply["fact"], result["explanation"])
@@ -38,15 +38,12 @@ class ClaimReviewTest(ApiTestCase):
 
     @patch.dict(os.environ, {"GIGACHAT_CREDENTIALS": "fixture"})
     @patch("app.agent.claim_review.authorized_client", side_effect=TimeoutError)
-    def test_unavailable_model_keeps_refusal_with_quote(self, factory):
+    def test_unavailable_model_leaves_claim_unsubmitted(self, factory):
         policy = issue(self.client)
         data = dict(policy_id=policy["id"], date=policy["start"], event="wear",
                     damage=1200, description="Износ")
-        result = self.client.post("/events/claim", json=data).raise_for_status().json()
-        self.assertEqual(result["analysis_source"], "rules")
-        self.assertEqual(result["amount"], 0)
-        self.assertIn("пункту 3", result["explanation"])
-        self.assertEqual(result["citations"][0]["text"], policy["terms"]["3"])
+        self.assertEqual(self.submit_claim(data).status_code, 503)
+        self.assertEqual(self.client.get("/metrics").json()["events"], 0)
 
     @patch.dict(os.environ, {"GIGACHAT_CREDENTIALS": "fixture"})
     @patch("app.agent.claim_review.authorized_client")
@@ -57,22 +54,22 @@ class ClaimReviewTest(ApiTestCase):
         client = factory.return_value
         reply = dict(event="breakdown", fact="", damage_conflict=False, product_conflict=True)
         client.chat.return_value.choices = [SimpleNamespace(message=SimpleNamespace(content=json.dumps(reply)))]
-        response = self.client.post("/events/claim", json=data)
+        response = self.submit_claim(data)
         self.assertEqual(response.status_code, 422)
         self.assertIn(policy["name"], response.json()["detail"])
         client.chat.side_effect = TimeoutError
-        self.assertEqual(self.client.post("/events/claim", json=data).status_code, 503)
+        self.assertEqual(self.submit_claim(data).status_code, 503)
         self.assertEqual(self.client.get("/metrics").json()["events"], 0)
 
     @patch("app.services.claim_service.review_claim")
-    @patch("app.agent.graph.analyze_photo")
-    def test_train_ticket_requires_matching_evidence_before_payment(self, vision, review):
+    def test_train_ticket_requires_matching_evidence_before_payment(self, review):
+        vision = self.vision
         self.client.post("/cart", json={"product_id": "train-seat"}).raise_for_status()
         policy = self.client.post("/checkout", json={
             "product_id": "train-seat", "request_id": str(uuid4())
         }).raise_for_status().json()
         data = dict(policy_id=policy["id"], date=policy["start"], event="cancellation",
-                    damage="1500", description="Отмена поезда", analyze="false", vision_consent="false")
+                    damage="1500", product="train-seat", description="Отмена поезда", analyze="false", vision_consent="false")
 
         def submit(color):
             image = BytesIO()
@@ -108,8 +105,8 @@ class ClaimReviewTest(ApiTestCase):
         policy = issue(self.client)
         data = dict(policy_id=policy["id"], date=policy["start"], event="breakdown",
                     damage=1800, description="Сумма ущерба — 2 800 ₽.")
-        response = self.client.post("/events/claim", json=data)
+        response = self.submit_claim(data)
         self.assertEqual(response.status_code, 422)
         self.assertIn("сумма ущерба", response.json()["detail"])
         data["description"] = "Ущерб составил 1800 рублей. Покупка стоила 3499 рублей."
-        self.assertEqual(self.client.post("/events/claim", json=data).raise_for_status().json()["amount"], 1800)
+        self.assertEqual(self.submit_claim(data).raise_for_status().json()["amount"], 1800)

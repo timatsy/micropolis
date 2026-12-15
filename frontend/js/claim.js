@@ -83,6 +83,10 @@ run(async () => {
   const preview = byId('photoPreview');
   const form = byId('claim');
   const errorBox = byId('claimError');
+  const description = byId('description');
+  description.addEventListener('input', () => {
+    description.setCustomValidity(description.value.trim() ? '' : 'Опишите, что произошло.');
+  });
   form.addEventListener('input', () => {
     byId('verdict').hidden = true;
     errorBox.hidden = true;
@@ -110,12 +114,9 @@ run(async () => {
     errorBox.hidden = true;
     const body = new FormData(form);
     if (key) body.set('qr_key', key);
-    if (!file.files.length) body.delete('photo');
     const controls = Array.from(form.elements).filter(control => !control.disabled);
     for (const control of controls) control.disabled = true;
-    progress.textContent = file.files.length
-      ? 'GigaChat сверяет фото с товаром в полисе и проверяет заявление…'
-      : 'GigaChat проверяет заявление…';
+    progress.textContent = 'GigaChat сверяет фото с товаром в полисе и проверяет заявление…';
     progress.hidden = false;
     try {
       showDecision(await api('/events/claim', 'POST', body));

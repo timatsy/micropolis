@@ -8,7 +8,7 @@ class ProfileTest(ReviewedClaimTestCase):
     def test_stats_are_personal_and_feedback_links_still_work(self):
         client = self.client
         policy = issue(client)
-        event = client.post("/events/claim", json={
+        event = self.submit_claim({
             "policy_id": policy["id"], "event": "breakdown", "date": policy["start"], "damage": 1800,
         }).raise_for_status().json()
         client.post("/metrics", json={

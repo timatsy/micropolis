@@ -33,11 +33,11 @@ def replay(row, user_id, policy, claim, photo, storage):
     if row.submitted_by not in (None, user_id) and policy.user_id != user_id:
         raise HTTPException(409, "Это событие уже было зарегистрировано.")
     # A previous approval only applies to the evidence submitted with it.
-    same_photo = photo is None and not row.photo_path
-    if photo is not None and row.photo_path:
+    same_photo = False
+    if row.photo_path:
         saved = storage / "uploads" / row.photo_path
         same_photo = saved.is_file() and saved.read_bytes() == photo
-    if photo is not None and not (json.loads(row.result).get("image_analysis") or {}).get("product"):
+    if not (json.loads(row.result).get("image_analysis") or {}).get("product"):
         raise HTTPException(409, "Заявление уже зарегистрировано до введения проверки товара на фото. "
                                  "Повторная выплата не оформлена.")
     if not same_photo or (row.description or "") != claim.description:
@@ -60,33 +60,34 @@ def check_photo(photo, policy):
     return image
 
 
-def process(db, user_id, claim, storage, photo=None):
+def process(db, user_id, claim, storage, photo):
     if claim.date > today():
         raise HTTPException(422, "Введите дату уже произошедшего события.")
     policy_id = str(claim.policy_id)
-    image_analysis = None
     policy = lookup(db, policy_id, user_id, claim.qr_key)
-    if photo is not None:
-        try:
-            photo = prepare_photo(photo)
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from exc
+    snapshot = view(policy)
+    if claim.product != snapshot["product"]:
+        raise HTTPException(422, "Выбранный товар не соответствует полису.")
+    try:
+        photo = prepare_photo(photo)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     old = duplicate(db, policy_id, claim)
     if old is not None:
         return replay(old, user_id, policy, claim, photo, storage)
-    snapshot = view(policy)
     db.rollback()
 
     # Complete external requests before taking the SQLite write lock.
-    if photo is not None:
-        image_analysis = check_photo(photo, snapshot)
+    image_analysis = check_photo(photo, snapshot)
     review = review_claim(snapshot, claim, image_analysis)
-    if review and review["product_conflict"]:
+    if review is None:
+        raise HTTPException(503, "GigaChat не смог проверить заявление. Выплата не оформлена. Повторите отправку позже.")
+    if review["product_conflict"]:
         raise HTTPException(422, f'Данные заявления не соответствуют полису «{snapshot["name"]}». '
                                  "Проверьте описание и выбранный полис.")
-    if damage_differs(claim.description, claim.damage) or (review and review["damage_conflict"]):
+    if damage_differs(claim.description, claim.damage) or review["damage_conflict"]:
         raise HTTPException(422, "В описании указана другая сумма ущерба. Проверьте сумму и описание.")
-    if review and review["event"] != claim.event:
+    if review["event"] != claim.event:
         suggested = EVENTS[review["event"]]
         raise HTTPException(422, f"По данным GigaChat подходит вид «{suggested}». Уточните вид события или описание.")
 
@@ -98,10 +99,8 @@ def process(db, user_id, claim, storage, photo=None):
     result = claim_graph.invoke(dict(policy=view(policy), event=claim.event,
                                     happened=claim.date.isoformat(), damage=claim.damage,
                                     image_analysis=image_analysis, review=review))["result"]
-    if review is None and (result["approved"] or photo is not None):
-        raise HTTPException(503, "GigaChat не смог проверить заявление. Выплата не оформлена. Повторите отправку позже.")
     event_id = str(uuid4())
-    filename = f"{event_id}.jpg" if photo is not None else None
+    filename = f"{event_id}.jpg"
     ensure_user(db, user_id)
     row = Event(id=event_id, policy_id=policy_id, submitted_by=user_id, event=claim.event,
                 happened=claim.date.isoformat(), damage=claim.damage, description=claim.description,
@@ -110,13 +109,11 @@ def process(db, user_id, claim, storage, photo=None):
     if result["approved"]:
         policy.paid = 1
     response = event_view(row)
-    path = storage / "uploads" / filename if filename else None
-    if path:
-        save_bytes(path, photo)
+    path = storage / "uploads" / filename
+    save_bytes(path, photo)
     try:
         db.commit()
     except Exception:
-        if path:
-            path.unlink(missing_ok=True)
+        path.unlink(missing_ok=True)
         raise
     return response
