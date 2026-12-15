@@ -1,1 +1,1 @@
-"""Forty reproducible scenarios for current product policies."""
+"""Compatibility entry point for the original scenario command."""
