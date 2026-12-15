@@ -10,11 +10,13 @@ run(async () => {
   }
   for (const policy of policies) {
     const article = append(items, 'article', '', 'wrap');
-    append(article, 'h2', policy.name);
-    append(article, 'p', policy.id);
-    append(article, 'p', policy.start + ' — ' + policy.end);
-    if (policy.paid) append(article, 'p', 'Выплата уже одобрена.');
-    const actions = append(article, 'div', '', 'actions');
+    const info = append(article, 'div', '', 'policy-info');
+    append(info, 'h2', policy.name);
+    append(info, 'p', policy.id, 'subtle');
+    const dateLabel = day => day.split('-').reverse().join('.');
+    append(info, 'p', dateLabel(policy.start) + ' — ' + dateLabel(policy.end));
+    if (policy.paid) append(info, 'p', 'Выплата уже одобрена.');
+    const actions = append(info, 'div', '', 'actions');
     link(actions, 'Скачать полис DOCX', policy.docx_url);
     const claim = new URLSearchParams({policy: policy.id, product: policy.product});
     link(actions, 'Проверить событие', '/claim?' + claim);

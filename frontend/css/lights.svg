@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 36" shape-rendering="crispEdges">
+  <defs>
+    <g id="bulb">
+      <path fill="#fff5ed" d="M-1 0h2v6h-2z"/>
+      <path fill="currentColor" d="M-4 6h8v8H2v2h-4v-2h-2z"/>
+      <path fill="#fff" opacity=".55" d="M-3 7h2v4h-2z"/>
+      <path fill="#321937" opacity=".14" d="M2 8h2v6H2zM-2 14h4v2h-4z"/>
+    </g>
+  </defs>
+  <path fill="none" stroke="#fff5ed" stroke-width="1.5" d="M2 2h5v2h5v3h6v2h12V7h9v2h5v3h12v-2h7V8h7v3h6v3h7v2h16v-2h6v-2h7v-2h9v2h6v2h12v-2h6V9h7V7h9v2h6v2h12V9h8v2h8v3"/>
+  <use href="#bulb" x="24" y="9" color="#ff9da8"/>
+  <use href="#bulb" x="52" y="12" color="#ffe88a"/>
+  <use href="#bulb" x="78" y="14" color="#acecb4"/>
+  <use href="#bulb" x="98" y="16" color="#9dccfc"/>
+  <use href="#bulb" x="131" y="14" color="#ff9da8"/>
+  <use href="#bulb" x="157" y="7" color="#ffe88a"/>
+  <use href="#bulb" x="186" y="9" color="#acecb4"/>
+</svg>
