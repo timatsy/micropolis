@@ -1,10 +1,10 @@
 from fastapi.testclient import TestClient
 
 from tests.test_policy import issue
-from tests.test_products import ApiTestCase
+from tests.test_events import ReviewedClaimTestCase
 
 
-class ProfileTest(ApiTestCase):
+class ProfileTest(ReviewedClaimTestCase):
     def test_stats_are_personal_and_feedback_links_still_work(self):
         client = self.client
         policy = issue(client)

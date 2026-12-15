@@ -81,20 +81,17 @@ run(async () => {
   byId('day').value = byId('day').max = options.today;
   const file = byId('photo');
   const preview = byId('photoPreview');
-  const analyze = byId('analyze');
-  byId('analysisOptions').hidden = !options.vision_enabled;
-  analyze.checked = options.vision_enabled;
-  function updateConsent() {
-    byId('visionOptions').hidden = !file.files.length || !analyze.checked;
-    byId('visionConsent').checked = false;
-  }
-  analyze.addEventListener('change', updateConsent);
+  const form = byId('claim');
+  const errorBox = byId('claimError');
+  form.addEventListener('input', () => {
+    byId('verdict').hidden = true;
+    errorBox.hidden = true;
+  });
   let previewUrl = '';
   file.addEventListener('change', () => {
     file.setCustomValidity(file.files[0]?.size > 5 * 1024 * 1024 ? 'Выберите фото до 5 МБ.' : '');
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     const chosen = file.files[0];
-    updateConsent();
     preview.hidden = !chosen;
     if (chosen) {
       previewUrl = URL.createObjectURL(chosen);
@@ -104,22 +101,32 @@ run(async () => {
       preview.removeAttribute('src');
     }
   });
-  byId('claim').addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    const progress = byId('progress');
+    if (!progress.hidden) return;
     byId('verdict').hidden = true;
-    run(async () => {
-      const body = new FormData(event.currentTarget);
-      if (key) body.set('qr_key', key);
-      if (!file.files.length) body.delete('photo');
-      const progress = byId('progress');
-      progress.textContent = analyze.checked ? 'GigaChat проверяет заявление…' : 'Проверяем условия полиса…';
-      progress.hidden = false;
-      try {
-        showDecision(await api('/events/claim', 'POST', body));
-        byId('verdict').scrollIntoView({block: 'nearest'});
-      } finally {
-        progress.hidden = true;
-      }
-    }, event.submitter);
+    byId('status').textContent = '';
+    errorBox.hidden = true;
+    const body = new FormData(form);
+    if (key) body.set('qr_key', key);
+    if (!file.files.length) body.delete('photo');
+    const controls = Array.from(form.elements).filter(control => !control.disabled);
+    for (const control of controls) control.disabled = true;
+    progress.textContent = file.files.length
+      ? 'GigaChat сверяет фото с товаром в полисе и проверяет заявление…'
+      : 'GigaChat проверяет заявление…';
+    progress.hidden = false;
+    try {
+      showDecision(await api('/events/claim', 'POST', body));
+      byId('verdict').scrollIntoView({block: 'nearest'});
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.hidden = false;
+      errorBox.scrollIntoView({block: 'nearest'});
+    } finally {
+      progress.hidden = true;
+      for (const control of controls) control.disabled = false;
+    }
   });
 });

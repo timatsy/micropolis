@@ -25,7 +25,6 @@ class ClaimState(TypedDict, total=False):
 
 class PhotoState(TypedDict, total=False):
     photo: bytes
-    consent: bool
     image_analysis: dict | None
 
 offers = StateGraph(OfferState)
@@ -45,7 +44,7 @@ policies.add_edge("generate_docx", END)
 policy_graph = policies.compile()
 
 def analyze(state):
-    return {"image_analysis": analyze_photo(state["photo"], state["consent"])}
+    return {"image_analysis": analyze_photo(state["photo"])}
 
 photos = StateGraph(PhotoState)
 photos.add_node("analyze_photo", analyze)

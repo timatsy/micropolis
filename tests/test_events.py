@@ -8,7 +8,15 @@ from PIL import Image
 from tests.test_policy import issue
 from tests.test_products import ApiTestCase
 
-class EventTest(ApiTestCase):
+class ReviewedClaimTestCase(ApiTestCase):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch("app.services.claim_service.review_claim", side_effect=lambda policy, claim, image: {
+            "event": claim.event, "fact": "", "damage_conflict": False, "product_conflict": False,
+        }))
+
+
+class EventTest(ReviewedClaimTestCase):
     def test_category_events_and_decisions(self):
         cases = [
             ("laptop", "Гаджеты", "breakdown", "wear"),
@@ -75,7 +83,10 @@ class EventTest(ApiTestCase):
         self.assertEqual(sum(r["approved"] for r in outcomes), 1)
         self.assertEqual(self.client.post("/events/claim", json={**payload, "damage": 1800}).json(), outcomes[0])
 
-    def test_scanned_qr_and_multipart_photo(self):
+    @patch("app.agent.graph.analyze_photo", return_value={
+        "source": "gigachat", "product": "headphones", "description": "Наушники",
+    })
+    def test_scanned_qr_and_multipart_photo(self, analyze_photo):
         policy = issue(self.client)
         photo = BytesIO()
         Image.new("RGB", (20, 20), color="blue").save(photo, format="PNG")
@@ -99,7 +110,8 @@ class EventTest(ApiTestCase):
                                  files={"photo": ("demo.png", photo.getvalue(), "image/png")})
             result = valid.raise_for_status().json()
             self.assertEqual(result["amount"], 1800)
-            self.assertEqual(result["image_analysis"]["source"], "demo")
+            self.assertEqual(result["image_analysis"]["source"], "gigachat")
+            analyze_photo.assert_called_once()
             stored = self.storage / "uploads" / (result["id"] + ".jpg")
             self.assertEqual(stored.read_bytes()[:2], b"\xff\xd8")
             self.assertEqual(visitor.get("/events/" + result["id"]).status_code, 200)

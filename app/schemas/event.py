@@ -10,8 +10,6 @@ class ClaimRequest(BaseModel):
     damage: int = Field(strict=True, ge=0, le=1_000_000_000)
     description: str = Field(default="", max_length=1000)
     qr_key: str = Field(default="", max_length=64)
-    vision_consent: bool = False
-    analyze: bool = False
 
 class FeedbackRequest(BaseModel):
     event_id: UUID
