@@ -1,9 +1,23 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Корзина · Кампус Маркет</title><link href="/ui/css/style.css?v=9" rel="stylesheet"></head>
-<body data-page="cart"><header><div><div class="brand">Кампус Маркет <small>· учебное демо</small></div><nav aria-label="Разделы"><a href="/">Каталог</a><a href="/ui/cart.html">Корзина</a><a href="/ui/checkout.html">Полисы</a><a href="/ui/claim.html">Событие</a></nav>
-  <h1>Корзина</h1>
-</div></header>
+<title>Корзина · Кампус Маркет</title><link href="/ui/css/style.css?v=13" rel="stylesheet">
+  <link rel="icon" href="/ui/icons/cart.svg" type="image/svg+xml">
+</head>
+<body data-page="cart">
+<header>
+  <div class="header-inner">
+    <div class="brand">Кампус Маркет<small>учебное демо</small></div>
+    <nav aria-label="Разделы">
+      <a href="/">Каталог</a>
+      <a href="/ui/cart.html" aria-current="page">Корзина</a>
+      <a href="/ui/checkout.html">Полисы</a>
+      <a href="/ui/claim.html">Событие</a>
+    </nav>
+    <div class="page-intro">
+      <h1>Корзина</h1>
+    </div>
+  </div>
+</header>
 <main>
 <p id="status" role="status" class="error"></p><div id="items" class="grid"></div></main>
 <script type="module" src="/ui/js/cart.js?v=4"></script><script type="module" src="/ui/js/account.js"></script></body></html>

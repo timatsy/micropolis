@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 212">
+<circle cx="126" cy="103" r="95" fill="white" opacity=".24"/>
+<ellipse cx="126" cy="103" rx="134" ry="48" transform="rotate(-32 126 103)" stroke="white" stroke-width="1.5" opacity=".8" fill="none"/>
+<defs><radialGradient id="shadow"><stop stop-color="#452265" stop-opacity=".22"/><stop offset="1" stop-color="#452265" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="128" cy="190" rx="86" ry="14" fill="url(#shadow)"/>
+<path transform="translate(36 59) scale(1.05)" fill="white" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
+<path transform="translate(212 161) scale(0.92)" fill="white" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
+<path transform="translate(223 145) scale(0.38)" fill="white" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
+<path transform="translate(62 22) scale(0.55)" fill="white" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
+<path transform="translate(219 61) scale(0.64)" fill="white" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
+</svg>

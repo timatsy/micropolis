@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 212">
+<defs>
+<linearGradient id="shine" x2="95%" y2="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.333" stop-color="#f8f5fc"/><stop offset="0.667" stop-color="#e3dffe"/><stop offset="1" stop-color="#b7b4d2"/></linearGradient>
+<linearGradient id="train" x2="95%" y2="65%"><stop offset="0" stop-color="#93e6ff"/><stop offset="0.5" stop-color="#4279fb"/><stop offset="1" stop-color="#293196"/></linearGradient>
+<linearGradient id="navy" x2="95%" y2="65%"><stop offset="0" stop-color="#102243"/><stop offset="0.5" stop-color="#165380"/><stop offset="1" stop-color="#1d2645"/></linearGradient>
+<linearGradient id="sun" x2="95%" y2="65%"><stop offset="0" stop-color="#fff4a8"/><stop offset="0.5" stop-color="#ffb84a"/><stop offset="1" stop-color="#ff7b45"/></linearGradient>
+</defs>
+<g transform="translate(127 109) rotate(-17)">
+<defs><path id="pass" d="M-93 -49Q-93 -60 -82 -60H82Q93 -60 93 -49V-10A10 10 0 0 0 93 10V49Q93 60 82 60H-82Q-93 60 -93 49V10A10 10 0 0 0 -93 -10Z"/></defs>
+<use href="#pass" transform="translate(0 5)" fill="#255da2"/>
+<use href="#pass" fill="url(#shine)" stroke="white" stroke-width="2"/>
+<path d="M-93 -34V-49Q-93 -60 -82 -60H82Q93 -60 93 -49V-34Z" fill="url(#train)"/>
+<path d="M42 -60V60" stroke="#9698c1" stroke-width="2.5" stroke-dasharray="4 5"/>
+<g transform="translate(-28 8)">
+<rect x="-31" y="-33" width="62" height="61" rx="14" fill="url(#train)"/>
+<rect x="-23" y="-21" width="46" height="23" rx="5" fill="url(#navy)"/>
+<path d="M0 -21V2" stroke="#bce3ff" stroke-width="2.5"/>
+<path d="M-13 25L-25 41M13 25L25 41M-20 36H20" stroke="#2e3a79" stroke-width="5"/>
+<circle cx="-16" cy="15" r="5" fill="#ffef9f"/>
+<circle cx="16" cy="15" r="5" fill="#ffef9f"/>
+<path d="M-8 -27H8" stroke="white" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M-82 -48H-41M-28 -48H-14" stroke="#e0eaff" stroke-width="5" stroke-linecap="round"/>
+<path d="M53 -25h25" stroke="#242757" stroke-width="1"/>
+<path d="M53 -20h25" stroke="#242757" stroke-width="3"/>
+<path d="M53 -15h25" stroke="#242757" stroke-width="2"/>
+<path d="M53 -10h25" stroke="#242757" stroke-width="4"/>
+<path d="M53 -5h25" stroke="#242757" stroke-width="1"/>
+<path d="M53 0h25" stroke="#242757" stroke-width="1"/>
+<path d="M53 5h25" stroke="#242757" stroke-width="3"/>
+<path d="M53 10h25" stroke="#242757" stroke-width="2"/>
+<path d="M53 15h25" stroke="#242757" stroke-width="4"/>
+<path d="M53 20h25" stroke="#242757" stroke-width="1"/>
+<path d="M53 25h25" stroke="#242757" stroke-width="1"/>
+<path d="M53 30h25" stroke="#242757" stroke-width="3"/>
+<path d="M53 35h25" stroke="#242757" stroke-width="2"/>
+<path d="M53 40h25" stroke="#242757" stroke-width="4"/>
+<path d="M53 45h25" stroke="#242757" stroke-width="1"/>
+</g>
+<g transform="translate(189 47) rotate(14)">
+  <circle r="31" fill="url(#sun)" stroke="#fff6c2" stroke-width="2"/>
+  <path d="M4 -21A21 21 0 1 0 21 12A22 22 0 0 1 4 -21" fill="#fffada"/>
+  <path transform="translate(12 -5) scale(0.56)" fill="white" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
+</g>
+</svg>

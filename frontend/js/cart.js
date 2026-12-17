@@ -35,8 +35,15 @@ function renderProducts(products) {
   for (const product of products) {
     const article = append(items, 'article', '');
     append(article, 'h2', product.name);
-    append(article, 'p', 'Товар ' + rub(product.price) + ' · полис ' + rub(product.premium), 'amount');
     if (page === 'catalog') {
+      article.dataset.product = product.id;
+      const art = append(article, 'div', '', 'product-art');
+      const image = append(art, 'img', '');
+      image.alt = '';
+      image.src = '/ui/catalog/' + encodeURIComponent(product.id) + '.svg';
+      const amount = append(article, 'p', '', 'amount');
+      append(amount, 'strong', rub(product.price));
+      append(amount, 'span', 'полис ' + rub(product.premium), 'premium');
       const actions = append(article, 'div', '', 'actions');
       const button = append(actions, 'button', 'Добавить в корзину');
       button.addEventListener('click', () => run(async () => {
@@ -45,6 +52,7 @@ function renderProducts(products) {
       }, button));
       continue;
     }
+    append(article, 'p', 'Товар ' + rub(product.price) + ' · полис ' + rub(product.premium), 'amount');
     const card = append(article, 'div', '', 'offer');
     append(card, 'h3', 'Микрополис на 30 дней');
     const explanation = append(card, 'ol', '');

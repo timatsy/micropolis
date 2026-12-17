@@ -1,9 +1,8 @@
 import {append} from './api.js';
 
 export function renderQr(parent, url) {
-  const panel = append(parent, 'details', '', 'qr-panel');
-  panel.open = true;
-  append(panel, 'summary', 'QR-код полиса');
+  const panel = append(parent, 'figure', '', 'qr-panel');
+  append(panel, 'figcaption', 'QR-код полиса');
   const image = append(panel, 'img', '');
   image.src = url;
   image.alt = 'QR-код для подачи страхового события';

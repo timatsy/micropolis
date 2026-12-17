@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 212">
+<defs>
+<linearGradient id="metal" x2="95%" y2="65%"><stop offset="0" stop-color="#544967"/><stop offset="0.167" stop-color="#f4ecff"/><stop offset="0.333" stop-color="#ffffff"/><stop offset="0.5" stop-color="#8a7ea8"/><stop offset="0.667" stop-color="#45395e"/><stop offset="0.833" stop-color="#b7b0ce"/><stop offset="1" stop-color="#e4dee8"/></linearGradient>
+<linearGradient id="iris" x2="95%" y2="65%"><stop offset="0" stop-color="#fff7ff"/><stop offset="0.25" stop-color="#e3d9ff"/><stop offset="0.5" stop-color="#b199ff"/><stop offset="0.75" stop-color="#6655bb"/><stop offset="1" stop-color="#473589"/></linearGradient>
+<linearGradient id="felt" x2="95%" y2="65%"><stop offset="0" stop-color="#473385"/><stop offset="0.5" stop-color="#241b49"/><stop offset="1" stop-color="#9e8dd9"/></linearGradient>
+<linearGradient id="lilac" x2="95%" y2="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#d0bfff"/><stop offset="1" stop-color="#9481dd"/></linearGradient>
+</defs>
+<g transform="rotate(-20 121 105)">
+<path d="M49 119 C18 -8 216 -15 199 119" stroke="url(#metal)" stroke-width="16" fill="none"/>
+<path d="M44 97 C36 -1 204 -10 200 98" stroke="#6755ad" stroke-width="22" stroke-linecap="round" fill="none"/>
+<path d="M43 90 C36 -6 201 -11 201 90" fill="none" stroke="url(#iris)" stroke-width="21" stroke-linecap="round"/>
+<path d="M38 81 C40 20 103 6 137 15" fill="none" stroke="white" opacity=".7" stroke-width="3" stroke-linecap="round"/>
+<path d="M46 81 L49 128 M199 79 L195 120" stroke="url(#metal)" stroke-width="12"/>
+<g transform="rotate(-13 70 142)">
+<rect x="36" y="104" width="56" height="84" rx="26" fill="url(#iris)"/>
+<ellipse cx="76" cy="146" rx="28" ry="43" fill="url(#felt)"/>
+<ellipse cx="81" cy="146" rx="14" ry="28" fill="#221639"/>
+<path d="M41 158Q28 114 54 109" stroke="white" opacity=".5" stroke-width="3" fill="none"/>
+</g>
+<g transform="rotate(18 170 142)">
+<rect x="129" y="99" width="55" height="88" rx="26" fill="url(#felt)"/>
+<rect x="143" y="96" width="67" height="91" rx="31" fill="url(#iris)"/>
+<ellipse cx="180" cy="140" rx="30" ry="43" fill="url(#lilac)" stroke="#e8e4ff" stroke-width="1.5"/>
+<ellipse cx="181" cy="142" rx="23" ry="34" fill="url(#iris)" opacity=".7"/>
+<ellipse cx="182" cy="141" rx="21" ry="32" fill="url(#lilac)"/>
+<path transform="translate(182 140) scale(0.9)" fill="white" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
+</g></g>
+</svg>
