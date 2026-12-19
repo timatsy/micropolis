@@ -4,28 +4,6 @@ const page = document.body.dataset.page;
 const items = byId('items');
 const pending = new Map();
 
-function questionForm(article, product) {
-  const details = append(article, 'details', '');
-  append(details, 'summary', 'Вопрос о покрытии');
-  const form = append(details, 'form', '');
-  const input = append(form, 'input', '');
-  input.setAttribute('aria-label', 'Вопрос о покрытии');
-  input.required = true;
-  input.maxLength = 300;
-  input.placeholder = 'Например, покрывает ли полис кражу?';
-  const actions = append(form, 'div', '', 'actions');
-  append(actions, 'button', 'Получить ответ', 'secondary');
-  const answer = append(form, 'p', '');
-  answer.setAttribute('role', 'status');
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    run(async () => {
-      const result = await api('/products/' + product.id + '/explain', 'POST', {question: input.value});
-      answer.textContent = result.answer + ' (' + result.source + ')';
-    }, event.submitter);
-  });
-}
-
 function renderProducts(products) {
   items.replaceChildren();
   if (!products.length) {
@@ -70,7 +48,6 @@ function renderProducts(products) {
     remove.addEventListener('click', () => run(async () => {
       renderProducts(await api('/cart/' + product.id, 'DELETE'));
     }, remove));
-    questionForm(article, product);
   }
 }
 
